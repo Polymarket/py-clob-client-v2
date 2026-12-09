@@ -549,6 +549,16 @@ class ClobClient:
         only_first_page: bool = False,
         next_cursor: Optional[str] = None,
     ) -> list:
+        """
+        Returns the open orders of the authenticated user.
+
+        ``params.asset_id`` must be sent together with ``params.market`` (the
+        asset's condition ID). From December 14, 2026 the CLOB answers 400 to
+        ``asset_id`` without ``market``, so this raises ``ValueError`` before it
+        sends such a request.
+        """
+        if params and params.asset_id and not (params.market and params.market.strip()):
+            raise ValueError("get_open_orders requires market when asset_id is set")
         headers = self._l2_headers("GET", ORDERS)
         results = []
         cursor = next_cursor or INITIAL_CURSOR

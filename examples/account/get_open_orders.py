@@ -34,8 +34,9 @@ def main():
     )
     client = ClobClient(host=host, chain_id=chain_id, key=pk, creds=creds)
 
-    print(client.get_open_orders(OpenOrderParams(asset_id=NO)))
-    print(client.get_open_orders(OpenOrderParams(asset_id=YES)))
+    # asset_id must be sent with the market it belongs to
+    print(client.get_open_orders(OpenOrderParams(market=CONDITION_ID, asset_id=NO)))
+    print(client.get_open_orders(OpenOrderParams(market=CONDITION_ID, asset_id=YES)))
     print(client.get_open_orders(OpenOrderParams(market=CONDITION_ID)))
 
     # only first page — do not paginate

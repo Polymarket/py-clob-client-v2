@@ -259,6 +259,8 @@ class TradeParams:
 
 @dataclass
 class OpenOrderParams:
+    """Filters for ``get_open_orders``. ``asset_id`` requires ``market``."""
+
     id: Optional[str] = None
     market: Optional[str] = None
     asset_id: Optional[str] = None
