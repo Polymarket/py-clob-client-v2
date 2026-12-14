@@ -19,7 +19,9 @@ def parse_raw_orderbook_summary(raw_obs: dict) -> OrderBookSummary:
         tick_size=raw_obs["tick_size"],
         bids=bids,
         asks=asks,
-        hash=raw_obs["hash"],
+        hash=raw_obs.get("hash"),
+        epoch=raw_obs.get("epoch"),
+        seq=raw_obs.get("seq"),
     )
 
 
