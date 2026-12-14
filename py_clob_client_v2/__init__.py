@@ -1,3 +1,4 @@
+from .book_sync import MarketBookSync, ResyncReason, SyncAction, SyncResult, TokenBook
 from .client import ClobClient
 from .fees import adjust_buy_amount_for_fees
 from .order_utils import SignatureTypeV2, Side
@@ -94,4 +95,10 @@ __all__ = [
     "OrderPayload",
     "BuilderApiKey",
     "BuilderApiKeyResponse",
+    # Book sync helper
+    "MarketBookSync",
+    "ResyncReason",
+    "SyncAction",
+    "SyncResult",
+    "TokenBook",
 ]

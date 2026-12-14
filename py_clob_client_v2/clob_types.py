@@ -295,6 +295,8 @@ class OrderBookSummary:
     tick_size: Optional[str] = None
     last_trade_price: Optional[str] = None
     hash: Optional[str] = None
+    epoch: Optional[str] = None
+    seq: Optional[int] = None
 
     @property
     def __dict__(self):
