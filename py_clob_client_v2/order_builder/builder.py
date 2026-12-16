@@ -1,4 +1,5 @@
 import time
+from decimal import Decimal
 from typing import Optional, Union
 
 from .helpers import (
@@ -313,12 +314,15 @@ class OrderBuilder:
         if not positions:
             raise Exception("no match")
 
-        total = 0
+        # Sum in Decimal: float sums like 160.7 + 168.1 land just below the
+        # exact total and would make an exactly-fillable FOK look unfillable.
+        target = Decimal(str(amount_to_match))
+        total = Decimal(0)
         for p in reversed(positions):
             size = p["size"] if isinstance(p, dict) else p.size
             price = p["price"] if isinstance(p, dict) else p.price
-            total += float(size) * float(price)
-            if total >= amount_to_match:
+            total += Decimal(str(size)) * Decimal(str(price))
+            if total >= target:
                 return float(price)
 
         if order_type == OrderType.FOK:
@@ -336,12 +340,13 @@ class OrderBuilder:
         if not positions:
             raise Exception("no match")
 
-        total = 0
+        target = Decimal(str(amount_to_match))
+        total = Decimal(0)
         for p in reversed(positions):
             size = p["size"] if isinstance(p, dict) else p.size
             price = p["price"] if isinstance(p, dict) else p.price
-            total += float(size)
-            if total >= amount_to_match:
+            total += Decimal(str(size))
+            if total >= target:
                 return float(price)
 
         if order_type == OrderType.FOK:

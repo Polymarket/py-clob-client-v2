@@ -136,6 +136,29 @@ class TestOrderBuilder(TestCase):
         ]
         self.assertEqual(builder.calculate_sell_market_price(positions, 100, OrderType.FAK), 0.4)
 
+    def test_calculate_market_price_exact_liquidity_FOK(self):
+        # The book holds exactly the requested amount. Summed as floats,
+        # 160.7 + 168.1 comes out as 328.79999999999995, which used to make
+        # FOK raise "no match" even though the order can be filled.
+        builder = OrderBuilder(signer)
+
+        bids = [
+            OrderSummary(price="0.4", size="160.7"),
+            OrderSummary(price="0.5", size="168.1"),
+        ]
+        self.assertEqual(
+            builder.calculate_sell_market_price(bids, 328.8, OrderType.FOK), 0.4
+        )
+
+        # asks are listed worst-first; 321.4 * 0.5 + 336.2 * 0.5 = 328.8 USDC
+        asks = [
+            OrderSummary(price="0.5", size="321.4"),
+            OrderSummary(price="0.5", size="336.2"),
+        ]
+        self.assertEqual(
+            builder.calculate_buy_market_price(asks, 328.8, OrderType.FOK), 0.5
+        )
+
     def test_get_market_order_amounts_buy_0_1(self):
         builder = OrderBuilder(signer)
         delta_price = 0.1
