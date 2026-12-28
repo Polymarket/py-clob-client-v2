@@ -5,6 +5,9 @@
 
 Python client for the Polymarket CLOB (v2)
 
+Set `CLOB_API_URL` to your CLOB API endpoint. The examples default to
+`http://localhost:8080` when this variable is not set.
+
 ### Usage
 
 ```python
@@ -13,7 +16,7 @@ Python client for the Polymarket CLOB (v2)
 import os
 from py_clob_client_v2 import ApiCreds, ClobClient, OrderArgs, OrderType, PartialCreateOrderOptions, Side
 
-host = "<polymarket-clob-host>"
+host = os.environ.get("CLOB_API_URL", "http://localhost:8080")
 chain_id = 137  # or 80002 for Amoy testnet
 
 # Step 1: obtain API credentials using your wallet (L1 auth)
@@ -26,7 +29,7 @@ client = ClobClient(host=host, chain_id=chain_id, key=os.environ["PK"], creds=cr
 # Place a resting limit buy (GTC)
 resp = client.create_and_post_order(
     order_args=OrderArgs(
-        token_id="",  # token ID of the market outcome — get from https://docs.polymarket.com
+        token_id=os.environ["TOKEN_ID"],  # token ID of the market outcome — get from https://docs.polymarket.com
         price=0.4,
         side=Side.BUY,
         size=100,
@@ -37,11 +40,13 @@ resp = client.create_and_post_order(
 print(resp)
 ```
 
-For Polymarket V2 outcomes, pass `position_id` instead of `token_id`:
+Set `TOKEN_ID` to the outcome token ID for the market you want to trade. For
+Polymarket V2 outcomes, set `POSITION_ID` to the outcome position ID and pass it
+instead of `token_id`:
 
 ```python
 resp = client.create_and_post_order(
-    OrderArgs(position_id="456", price=0.4, size=100, side=Side.BUY),
+    OrderArgs(position_id=os.environ["POSITION_ID"], price=0.4, size=100, side=Side.BUY),
     options=PartialCreateOrderOptions(tick_size="0.01"),
     order_type=OrderType.GTC,
 )
@@ -66,7 +71,7 @@ from py_clob_client_v2 import MarketOrderArgs
 # OrderType.FAK: fills as much as possible, remainder is cancelled
 resp = client.create_and_post_market_order(
     order_args=MarketOrderArgs(
-        token_id="",
+        token_id=os.environ["TOKEN_ID"],
         amount=100,  # USDC
         side=Side.BUY,
         order_type=OrderType.FOK,
@@ -77,11 +82,13 @@ resp = client.create_and_post_market_order(
 print(resp)
 ```
 
-Position-backed market orders use the same workflow and amount units:
+Set `TOKEN_ID` to a valid outcome token ID before running the market-order
+example. Position-backed market orders use the same workflow and amount units;
+set `POSITION_ID` to the desired outcome position ID:
 
 ```python
 resp = client.create_and_post_market_order(
-    MarketOrderArgs(position_id="456", amount=100, side=Side.BUY),
+    MarketOrderArgs(position_id=os.environ["POSITION_ID"], amount=100, side=Side.BUY),
     options=PartialCreateOrderOptions(tick_size="0.01"),
     order_type=OrderType.FOK,
 )
